@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Vista TV</string>
+    <string name="tagline">Living room launcher, synced everywhere</string>
+    <string name="sign_in_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="nav_home">Home</string>
+    <string name="nav_customize">Customize</string>
+    <string name="nav_system">TV Setup</string>
+    <string name="nav_profiles">Profiles</string>
+    <string name="nav_parental">Parental</string>
+    <string name="search_hint">Search apps, channels, or actions…</string>
+    <string name="voice_listening">Listening…</string>
+    <string name="voice_tap_to_speak">Speak a command or app name</string>
+    <string name="voice_permission_needed">Microphone permission is required for live voice search.</string>
+    <string name="voice_grant_permission">Allow Mic</string>
+    <string name="quick_switcher">Quick Switch</string>
+    <string name="parental_locked">Parental Lock Active</string>
+    <string name="enter_pin">Enter 4-digit PIN</string>
+    <string name="set_new_pin">Set a 4-digit PIN</string>
+    <string name="sync_synced">Cloud synced</string>
+    <string name="sync_syncing">Syncing…</string>
+    <string name="sync_error">Sync issue</string>
+    <string name="sync_now">Sync now</string>
+    <string name="empty_apps_title">No matching apps found</string>
+    <string name="empty_apps_subtitle">Try clearing your search or switching categories.</string>
+    <string name="widget_family_note_title">Family Board</string>
+    <string name="widget_system_title">TV Status</string>
+    <string name="widget_screen_time_title">Screen Time</string>
+    <string name="widget_controls_title">Quick Controls</string>
+    <string name="screensaver_hint">Press any key or tap to return to Vista TV</string>
+    <string name="error_invalid_pin">Incorrect PIN. Please try again.</string>
+    <string name="error_pin_length">PIN must be exactly 4 digits.</string>
+    <string name="error_profile_name">Profile name must be 1 to 40 characters.</string>
+    <string name="error_cannot_delete_last_profile">At least one profile must remain.</string>
+</resources>

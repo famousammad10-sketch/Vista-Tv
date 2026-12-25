@@ -1,0 +1,156 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Shared hardened helper primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isBoundedStringList(arr, maxLen) {
+      return arr is list && arr.size() <= maxLen && (arr.size() == 0 || arr[0] is string);
+    }
+
+    function isValidLauncherSettings(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.activeProfileId is string && data.activeProfileId.size() >= 1 && data.activeProfileId.size() <= 128 &&
+        data.parentalEnabled is bool &&
+        data.parentalPinHash is string && data.parentalPinHash.size() <= 128 &&
+        data.parentalPinSalt is string && data.parentalPinSalt.size() <= 64 &&
+        data.defaultClock24h is bool &&
+        data.screensaverMinutes is int && data.screensaverMinutes >= 1 && data.screensaverMinutes <= 120 &&
+        data.quickSwitcherEnabled is bool &&
+        data.ambientEffects is bool &&
+        data.familyNote is string && data.familyNote.size() <= 240 &&
+        (!('weatherCity' in data) || (data.weatherCity is string && data.weatherCity.size() <= 80)) &&
+        (!('weatherCountry' in data) || (data.weatherCountry is string && data.weatherCountry.size() <= 80)) &&
+        (!('tempUnitC' in data) || data.tempUnitC is bool) &&
+        (!('prayerMethod' in data) || (data.prayerMethod is int && data.prayerMethod >= 0 && data.prayerMethod <= 15)) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.userId is string && data.userId == userId &&
+        data.name is string && data.name.size() >= 1 && data.name.size() <= 40 &&
+        data.avatarColor is string && data.avatarColor.size() >= 4 && data.avatarColor.size() <= 12 &&
+        data.avatarIcon is string && data.avatarIcon.size() >= 1 && data.avatarIcon.size() <= 32 &&
+        data.profileType in ['ADULT', 'KIDS', 'GUEST'] &&
+        data.themeId in [
+          'OBSIDIAN', 'AMBER', 'AURORA', 'EMERALD', 'DAYLIGHT',
+          'LIQUID_GLASS', 'FROST_LIGHT', 'TOKYO_NEON', 'OLED_PURE', 'SANDSTONE'
+        ] &&
+        data.wallpaperId in ['AURORA', 'SCIFI', 'NATURE', 'URBAN', 'MINIMAL'] &&
+        data.gridColumns is int && data.gridColumns >= 3 && data.gridColumns <= 6 &&
+        data.cardDensity in ['COMPACT', 'STANDARD', 'CINEMA'] &&
+        data.tileStyle in ['BANNER', 'ROUNDED', 'MINIMAL'] &&
+        data.maxRating in ['G', 'PG', 'PG13', 'TV14', 'TVMA'] &&
+        data.dailyLimitMinutes is int && data.dailyLimitMinutes >= 15 && data.dailyLimitMinutes <= 720 &&
+        data.showLabels is bool &&
+        data.showContinueWatching is bool &&
+        data.showWidgets is bool &&
+        isBoundedStringList(data.pinnedApps, 24) &&
+        isBoundedStringList(data.blockedApps, 50) &&
+        isBoundedStringList(data.recentApps, 12) &&
+        isBoundedStringList(data.enabledWidgets, 8) &&
+        data.createdAt is timestamp && data.createdAt <= request.time &&
+        data.updatedAt is timestamp && data.updatedAt <= request.time;
+    }
+
+    // Per-user global launcher settings (settingsId is 'global')
+    match /users/{userId}/settings/{settingsId} {
+      allow get: if isOwner(userId) && isValidId(settingsId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(settingsId) &&
+        incoming().keys().hasAll([
+          'userId', 'activeProfileId', 'parentalEnabled', 'parentalPinHash',
+          'parentalPinSalt', 'defaultClock24h', 'screensaverMinutes',
+          'quickSwitcherEnabled', 'ambientEffects', 'familyNote', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'activeProfileId', 'parentalEnabled', 'parentalPinHash',
+          'parentalPinSalt', 'defaultClock24h', 'screensaverMinutes',
+          'quickSwitcherEnabled', 'ambientEffects', 'familyNote',
+          'weatherCity', 'weatherCountry', 'tempUnitC', 'prayerMethod',
+          'createdAt', 'updatedAt'
+        ]) &&
+        isValidLauncherSettings(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(settingsId) &&
+        isValidLauncherSettings(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'activeProfileId', 'parentalEnabled', 'parentalPinHash', 'parentalPinSalt',
+          'defaultClock24h', 'screensaverMinutes', 'quickSwitcherEnabled',
+          'ambientEffects', 'familyNote',
+          'weatherCity', 'weatherCountry', 'tempUnitC', 'prayerMethod',
+          'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(settingsId);
+    }
+
+    // Per-user household TV profiles
+    match /users/{userId}/profiles/{profileId} {
+      allow get: if isOwner(userId) && isValidId(profileId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+        isValidId(profileId) &&
+        incoming().keys().hasAll([
+          'userId', 'name', 'avatarColor', 'avatarIcon', 'profileType',
+          'themeId', 'wallpaperId', 'gridColumns', 'cardDensity', 'tileStyle',
+          'maxRating', 'dailyLimitMinutes', 'showLabels', 'showContinueWatching',
+          'showWidgets', 'pinnedApps', 'blockedApps', 'recentApps',
+          'enabledWidgets', 'createdAt', 'updatedAt'
+        ]) &&
+        incoming().keys().hasOnly([
+          'userId', 'name', 'avatarColor', 'avatarIcon', 'profileType',
+          'themeId', 'wallpaperId', 'gridColumns', 'cardDensity', 'tileStyle',
+          'maxRating', 'dailyLimitMinutes', 'showLabels', 'showContinueWatching',
+          'showWidgets', 'pinnedApps', 'blockedApps', 'recentApps',
+          'enabledWidgets', 'createdAt', 'updatedAt'
+        ]) &&
+        isValidUserProfile(incoming(), userId);
+
+      allow update: if isOwner(userId) &&
+        isValidId(profileId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().userId == existing().userId &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'avatarColor', 'avatarIcon', 'profileType',
+          'themeId', 'wallpaperId', 'gridColumns', 'cardDensity', 'tileStyle',
+          'maxRating', 'dailyLimitMinutes', 'showLabels', 'showContinueWatching',
+          'showWidgets', 'pinnedApps', 'blockedApps', 'recentApps',
+          'enabledWidgets', 'updatedAt'
+        ]);
+
+      allow delete: if isOwner(userId) && isValidId(profileId);
+    }
+  }
+}

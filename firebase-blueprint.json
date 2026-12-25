@@ -1,0 +1,230 @@
+{
+  "entities": {
+    "LauncherSettings": {
+      "title": "LauncherSettings",
+      "description": "Account-wide Android TV launcher settings including parental control PIN hash and family pinboard note.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this settings document."
+        },
+        "activeProfileId": {
+          "type": "string",
+          "description": "ID of the last active household profile."
+        },
+        "parentalEnabled": {
+          "type": "boolean",
+          "description": "Whether parental controls and PIN gates are enforced."
+        },
+        "parentalPinHash": {
+          "type": "string",
+          "description": "Salted SHA-256 hex digest of the 4-digit parental control PIN, or empty if not set."
+        },
+        "parentalPinSalt": {
+          "type": "string",
+          "description": "Random hex salt used to hash the parental PIN."
+        },
+        "defaultClock24h": {
+          "type": "boolean",
+          "description": "Display clock widget in 24-hour format."
+        },
+        "screensaverMinutes": {
+          "type": "integer",
+          "description": "Idle timeout in minutes before ambient screensaver starts."
+        },
+        "quickSwitcherEnabled": {
+          "type": "boolean",
+          "description": "Enable quick app switcher overlay shortcut."
+        },
+        "ambientEffects": {
+          "type": "boolean",
+          "description": "Enable subtle hero gradient glow and ambient parallax motion."
+        },
+        "familyNote": {
+          "type": "string",
+          "description": "Short synced family pinboard message shown on the living room widget."
+        },
+        "weatherCity": {
+          "type": "string",
+          "description": "Optional city name used for live weather and prayer times widgets."
+        },
+        "weatherCountry": {
+          "type": "string",
+          "description": "Optional country name used for prayer times lookup."
+        },
+        "tempUnitC": {
+          "type": "boolean",
+          "description": "Optional flag for Celsius (true) vs Fahrenheit (false)."
+        },
+        "prayerMethod": {
+          "type": "integer",
+          "description": "Optional Aladhan calculation method ID (0 to 15)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "activeProfileId",
+        "parentalEnabled",
+        "parentalPinHash",
+        "parentalPinSalt",
+        "defaultClock24h",
+        "screensaverMinutes",
+        "quickSwitcherEnabled",
+        "ambientEffects",
+        "familyNote",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Household TV profile with personalized theme, wallpaper, grid layout, widgets, pinned/blocked apps, and content rating cap.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID owning this profile."
+        },
+        "name": {
+          "type": "string",
+          "description": "Display name of the TV profile."
+        },
+        "avatarColor": {
+          "type": "string",
+          "description": "Hex accent color for the profile avatar."
+        },
+        "avatarIcon": {
+          "type": "string",
+          "description": "Icon identifier for the profile avatar."
+        },
+        "profileType": {
+          "type": "string",
+          "enum": ["ADULT", "KIDS", "GUEST"],
+          "description": "Profile permission tier."
+        },
+        "themeId": {
+          "type": "string",
+          "enum": [
+            "OBSIDIAN", "AMBER", "AURORA", "EMERALD", "DAYLIGHT",
+            "LIQUID_GLASS", "FROST_LIGHT", "TOKYO_NEON", "OLED_PURE", "SANDSTONE"
+          ],
+          "description": "Selected visual theme preset."
+        },
+        "wallpaperId": {
+          "type": "string",
+          "enum": ["AURORA", "SCIFI", "NATURE", "URBAN", "MINIMAL"],
+          "description": "Selected hero wallpaper background."
+        },
+        "gridColumns": {
+          "type": "integer",
+          "description": "Number of columns in the TV app grid (3 to 6)."
+        },
+        "cardDensity": {
+          "type": "string",
+          "enum": ["COMPACT", "STANDARD", "CINEMA"],
+          "description": "Vertical card spacing and height preset."
+        },
+        "tileStyle": {
+          "type": "string",
+          "enum": ["BANNER", "ROUNDED", "MINIMAL"],
+          "description": "Visual framing style for app and media tiles."
+        },
+        "maxRating": {
+          "type": "string",
+          "enum": ["G", "PG", "PG13", "TV14", "TVMA"],
+          "description": "Maximum allowed media content rating."
+        },
+        "dailyLimitMinutes": {
+          "type": "integer",
+          "description": "Daily screen time allowance in minutes."
+        },
+        "showLabels": {
+          "type": "boolean",
+          "description": "Show app titles beneath tiles."
+        },
+        "showContinueWatching": {
+          "type": "boolean",
+          "description": "Show the featured continue watching row."
+        },
+        "showWidgets": {
+          "type": "boolean",
+          "description": "Show the living room widget strip."
+        },
+        "pinnedApps": {
+          "type": "array",
+          "description": "Ordered list of pinned app package names (max 24)."
+        },
+        "blockedApps": {
+          "type": "array",
+          "description": "List of blocked app package names under parental controls (max 50)."
+        },
+        "recentApps": {
+          "type": "array",
+          "description": "Most recently launched app package names for quick switching (max 12)."
+        },
+        "enabledWidgets": {
+          "type": "array",
+          "description": "Enabled living room widget IDs (max 8)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "name",
+        "avatarColor",
+        "avatarIcon",
+        "profileType",
+        "themeId",
+        "wallpaperId",
+        "gridColumns",
+        "cardDensity",
+        "tileStyle",
+        "maxRating",
+        "dailyLimitMinutes",
+        "showLabels",
+        "showContinueWatching",
+        "showWidgets",
+        "pinnedApps",
+        "blockedApps",
+        "recentApps",
+        "enabledWidgets",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingsId}": {
+      "schema": {
+        "$ref": "#/entities/LauncherSettings"
+      },
+      "description": "Per-user global TV launcher settings (document ID 'global')."
+    },
+    "/users/{userId}/profiles/{profileId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Per-user household TV profiles synced in real time."
+    }
+  }
+}

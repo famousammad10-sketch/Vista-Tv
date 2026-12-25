@@ -1,0 +1,6 @@
+{
+  "name": "Vista TV",
+  "description": "Custom Leanback launcher for Android TV and Google TV with voice search, grid customization, themes, parental controls, widgets, and cloud-synced profiles.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
